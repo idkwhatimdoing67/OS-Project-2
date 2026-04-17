@@ -30,23 +30,45 @@ class Customer:
     
     # Method will call private methods to walk through customer day
     def run_journey(self):
-        # First enter bank
-        # This encompasses sleep, checks if customer can fit into limit and print statement
+        self._enter_bank()
+        teller_id = self._wait_for_teller()
+        self._perform_handshake()
+        self._exit_bank()
         
-        # Wait and match with teller
-        
-        # Perform "handshake" which will encompass: Give ID to teller, give transaction type to teller, let teller finish
-        
-        #Exit bank
         
     # Method will randomize and return customer transaction choice
     def _decide_transaction(self):
         return random.choice(["Deposit", "Withdrawal"])
     
+    # Handles entrance portion of plan
     def _enter_bank(self):
+        time.sleep(random.randint(0,100)/1000.0) # Handle sleep
+        door_limit.acquire() # Can customer fit in limit?
+        print(f"Customer {self.cust_id}: enters bank")
+    
     
     def _wait_for_teller(self):
+        # Customer waits to match with teller
+        teller_available.acquire() #Is there an available teller?
+        with list_lock:
+            t_id = ready_teller_ids.pop(0)
+        print(f"Customer {self.cust_id} [Teller {t_id}]: selects teller")
+        return t_id
     
     def _perform_handshake(self):
-    
+        # ID and Transaction exchange
+        # Give ID
+        teller_desk[teller_id] = self.cust_id
+        customer_ready.release()
+        
+        # Give transaction type
+        teller_response[teller_id].acquire()
+        teller_desk[teller_id] = self.transaction_type
+        customer_ready.release()
+        
     def _exit_bank(self):
+        # Wait for completion and leave
+        self.personal_response.acquire()
+        print(f"Customer {self.cust_id} [Teller {self.assigned_teller_id}]: leaves teller")
+        door_limit.release()
+        print(f"Customer {self.cust_id}: leaves bank")

@@ -84,3 +84,6 @@ Worked on implementation, tried to dive into code and immediately confused mysel
 
 Defined the pieces of the class and how they should fit together so I can focus attention on the smaller methods rather than the over-arching process right now.
 
+Looks like now, obviously I can't test it yet so this may be horrid, but the design feels cleaner splitting up the smaller methods.  After dividing up the tasks I was able to write in the logic for the steps of the customer's day.  The class structure looks mostly complete and so far I like the design so I'm going to work on building up a teller class as well to see if I can't streamline this thing.
+
+
