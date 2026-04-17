@@ -62,7 +62,7 @@ Ok I've got an outline for the class UML for customer.  Honestly might submit so
 
 Anyway, general plan:
 Customer Class
-Takes input:
+Class Vars:
     customer_id
     transaction_type
     personal_response semaphore
@@ -85,5 +85,28 @@ Worked on implementation, tried to dive into code and immediately confused mysel
 Defined the pieces of the class and how they should fit together so I can focus attention on the smaller methods rather than the over-arching process right now.
 
 Looks like now, obviously I can't test it yet so this may be horrid, but the design feels cleaner splitting up the smaller methods.  After dividing up the tasks I was able to write in the logic for the steps of the customer's day.  The class structure looks mostly complete and so far I like the design so I'm going to work on building up a teller class as well to see if I can't streamline this thing.
+
+
+5:01 PM
+Alright looking more into translating teller tasks into a UML here's the general writeup:
+    Also I just realized I define class variables as inputs earlier in my older log version, I doubt that means anything to whoever's reading the final version but fun fact
+
+Teller Class:
+    Class Vars: tellerId, semaphore response
+    Methods:
+    init
+    run_work (same as journey with customer, we cover teller's POV of day)
+    signal_ready
+    process_withdrawal
+    process_deposit
+    complete_transaction
+
+Now, unlike before, I'm actually going to follow the UML structure to the t and work on walking through conceptually in the code before wasting my time trying to spit code onto the screen.
+    Side-note, I'm so happy I'm making two of these classes.  Building teller gave me a structural fix I would've needed for customer class (I forgot self in the input of init for customer)
+
+Small addition, adding a method to teller class, access_safe
+    This way since when I'm planning this out if we're going to be accessing the safe in multiple methods it makes more sense to call this rather than re-write logic.  Might just be over-engineering on my part but fingers crossed this works well
+
+Overall update, wrote in the logic for the loop class (well general conceptual flow) and wrote the method names to begin filling in the structure next.
 
 

@@ -3,6 +3,9 @@ import random
 import time
 # Need for the plan of using semaphores and then sleep times
 
+
+# Intialization Portion
+
 # Define global constraints with these limits
 door_limit = threading.Semaphore(2) # Allow 2 customers in
 safe_limit = threading.Semaphore(2) # Allow 2 tellers in
@@ -21,9 +24,9 @@ teller_desk = [None] * 3 # Allows customers to "drop off" instructions to teller
 
 
 
-# Customer class below
+# Customer class
 class Customer:
-    def __init__(cust_id):
+    def __init__(self, cust_id):
         self.cust_id = cust_id
         self.personal_response = threading.Semaphore(0) # Semaphore for teller interaction
         self.assigned_teller_id = None
@@ -72,3 +75,32 @@ class Customer:
         print(f"Customer {self.cust_id} [Teller {self.assigned_teller_id}]: leaves teller")
         door_limit.release()
         print(f"Customer {self.cust_id}: leaves bank")
+
+        
+# Teller Class
+class Teller:
+    def __init__(self, teller_id):
+        # Initialize self attributes
+        self.teller_id = teller_id
+        self.personal_response = teller_response[teller_id]
+        self.current_cust_id = None
+    
+    def run_work_loop(self):
+        #Signal everyone that teller is ready
+        #Wait for customer to approach/provide ID
+        #Ask for transaction, wait for mailbox drop on shared list       
+        #Need to determine if a withdrawal or deposit
+            # Individual methods can handle this logic
+    
+    def _signal_ready(self):
+    
+    def _process_withdrawal(self):
+    
+    def _process_deposit(self):
+    
+    def _access_safe(self):
+    
+    def _complete_transaction(self):
+    
+        
+        
