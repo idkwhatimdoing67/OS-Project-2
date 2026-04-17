@@ -78,3 +78,9 @@ Methods:
 This should ideally walk through the customer's day with these different pieces feeding into the run_journey method.
 If this structure works (fingers crossed) then I can copy this design for the teller
 
+4:37 PM
+
+Worked on implementation, tried to dive into code and immediately confused myself.  Scrapped the code and worked from top down in just defining the classes and keeping everything organized with comments.
+
+Defined the pieces of the class and how they should fit together so I can focus attention on the smaller methods rather than the over-arching process right now.
+
