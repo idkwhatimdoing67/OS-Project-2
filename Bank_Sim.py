@@ -25,7 +25,7 @@ list_lock = threading.Lock()
 
 # Availability
 teller_available = threading.Semaphore(0) # Signals if teller is free
-customer_ready = threading.Semaphore(0) # Signals customer is ready at teller's desk
+customer_ready = [threading.Semaphore(0) for _ in range(3)] # Signals customer is ready at teller's desk
 customers_left = 50
 
 # Define arrays of signals for the 3 tellers and 50 customers
@@ -79,12 +79,12 @@ class Customer:
         # ID and Transaction exchange
         # Give ID
         teller_desk[self.assigned_teller_id] = self.cust_id
-        customer_ready.release()
+        customer_ready[self.assigned_teller_id].release() # Adjusted for new customer_ready list
         
         # Give transaction type
         teller_response[self.assigned_teller_id].acquire()
         teller_desk[self.assigned_teller_id] = self.transaction_type
-        customer_ready.release()
+        customer_ready[self.assigned_teller_id].release()
         
     def _exit_bank(self):
         # Wait for completion and leave
@@ -114,12 +114,12 @@ class Teller:
             self._signal_ready() # Signals
             
         #Wait for customer to approach/provide ID
-            customer_ready.acquire()
+            customer_ready[self.teller_id].acquire()
             self.current_cust_id = teller_desk[self.teller_id]
             
         #Ask for transaction, wait for mailbox drop on shared list 
             self.personal_response.release() #Teller is ready for the transaction type 
-            customer_ready.acquire()
+            customer_ready[self.teller_id].acquire()
             transaction = teller_desk[self.teller_id]
             
         #Need to determine if a withdrawal or deposit

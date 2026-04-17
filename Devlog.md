@@ -141,5 +141,17 @@ Also adjusted the teller_id call in customer class from
     teller_id to self.assigned_teller_id
 Adjusted a syntax bug to ready_teller_ids (not id)
 
+6:47 PM
+First new bug, looks like i created a race condition with my original customer_ready, adjusting to be a list of 3 rather than single var
+    Went and updated calling of customer_ready from classes to utilize new design
+    Caught one more I missed
+
+OOO Hot damn, I think it worked.
+Gotta verify but no outright errors.
+
+Looks like compared to the sample output this is good logically but I need to clean up some of the actual outputs and be more descriptive on the step-by-step process.
+    Hopefully as easy to do as I typed it here.
+
+
 
 
