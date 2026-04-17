@@ -122,4 +122,24 @@ Working to put it all together for the final loop, very happy I worked on those 
 
 Got the logic in place for the loop class, happy I got the global vars are set up.  In retrospect probably should've paid more attention to that foundation before diving into classes.  If there are issues putting this together my first check will be if I screwed up global integration with the customer class.
 
+6:11 PM
+Looked back through code, found a bug in the withdrawal logic where I released safe_limit instead of manager_limit.  Added the actual safe method call.
+
+Going to work on the driver logic now.  I think this will be it in terms of design.  We have:
+An initialization section detailing global vars and lists both will need
+Customer Class that walks through customer's day
+Teller Class that walks through teller's day
+
+Now from the assignment prompt it seem that their interactions are going to be a pain.  I'm hoping the design plans are concrete enough to work but considering I'm typing this out after a bug fix I have my doubts.
+
+Almost made a structure mistake.  Tried putting main at the top of the file for cleanliness only to be confused why it didn't know any of the classes or vars I was trying to write in.  It's at the bottom now.
+
+I'm glad I researched the .join method before testing, wrote those in for main and hopefully this thing is idiot proof.
+Will begin testing next.
+First test is buggy, need to actually put the customer transaction decision into the init
+Also adjusted the teller_id call in customer class from
+    teller_id to self.assigned_teller_id
+Adjusted a syntax bug to ready_teller_ids (not id)
+
+
 

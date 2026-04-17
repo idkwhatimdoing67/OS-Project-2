@@ -3,6 +3,15 @@ import random
 import time
 # Need for the plan of using semaphores and then sleep times
 
+'''
+Overall Code Structure:
+    Initialization
+    Customer Class
+    Teller Class
+    Main
+
+'''
+
 
 # Intialization Portion
 
@@ -12,7 +21,7 @@ safe_limit = threading.Semaphore(2) # Allow 2 tellers in
 manager_limit = threading.Semaphore(1) # Allow 1 manager
 
 #List lock initialization
-list_lock = threading.lock()
+list_lock = threading.Lock()
 
 # Availability
 teller_available = threading.Semaphore(0) # Signals if teller is free
@@ -31,18 +40,18 @@ customer_objects = [] # List of customers
 ready_teller_ids = [] # List to hold available tellers
 
 
-
 # Customer class
 class Customer:
     def __init__(self, cust_id):
         self.cust_id = cust_id
         self.personal_response = threading.Semaphore(0) # Semaphore for teller interaction
         self.assigned_teller_id = None
+        self.transaction_type = self._decide_transaction()
     
     # Method will call private methods to walk through customer day
     def run_journey(self):
         self._enter_bank()
-        teller_id = self._wait_for_teller()
+        self.assigned_teller_id = self._wait_for_teller()
         self._perform_handshake()
         self._exit_bank()
         
@@ -69,12 +78,12 @@ class Customer:
     def _perform_handshake(self):
         # ID and Transaction exchange
         # Give ID
-        teller_desk[teller_id] = self.cust_id
+        teller_desk[self.assigned_teller_id] = self.cust_id
         customer_ready.release()
         
         # Give transaction type
-        teller_response[teller_id].acquire()
-        teller_desk[teller_id] = self.transaction_type
+        teller_response[self.assigned_teller_id].acquire()
+        teller_desk[self.assigned_teller_id] = self.transaction_type
         customer_ready.release()
         
     def _exit_bank(self):
@@ -124,7 +133,7 @@ class Teller:
     def _signal_ready(self):
         # Just let everyone know that teller is ready
         with list_lock:
-            ready_teller_id.append(self.teller_id)
+            ready_teller_ids.append(self.teller_id)
         teller_available.release()
     
     def _process_withdrawal(self):
@@ -136,12 +145,13 @@ class Teller:
         
         # Manager interaction lasts 5-30ms
         time.sleep(random.randint(5,30)/ 1000.0)
-        safe_limit.release()
-        print(f"Teller {self.teller_id}: is leaving the safe")
+        manager_limit.release()
+        self._access_safe()
         
     def _process_deposit(self):
         # For deposits we don't need manager approval, go to safe
         self._access_safe()
+        
     def _access_safe(self):
         # Safe access logic
         print(f"Teller {self.teller_id}: is going to the safe")
@@ -166,3 +176,37 @@ class Teller:
         
         
         
+# Main Driver
+if __name__ == "__main__":
+    
+    # Create teller threads
+    tellers = []
+    for i in range(3):
+        t_obj = Teller(i) # Instantiate teller class objects
+        t_thread = threading.Thread(target=t_obj.run_work_loop) # Points the thread to the teller loop method
+        tellers.append(t_thread) # Puts teller thread into list
+        t_thread.start() # Starts the work
+        
+    # Create customer objects/threads
+    customer_threads = []
+    for i in range(50):
+        c_obj = Customer(i) # Instantiate customer class objects
+        
+        # Store customer object in the global list for teller class
+        customer_objects.append(c_obj)
+        c_thread = threading.Thread(target=c_obj.run_journey) # Start the threat toward class driver method (like teller loop)
+        customer_threads.append(c_thread) # Append thread to list
+        
+        c_thread.start() # Start thread
+    
+    # Need to make sure the threads can actually execute, implement .joins below
+    # This should make sure every customer completes their "day" before moving on
+    for ct in customer_threads:
+        ct.join()
+        
+    # This should ensure every teller completes their customer list for the "day"
+    for tt in tellers:
+        tt.join()
+    
+    print("The bank closes for the day.") # Final completion output
+    
