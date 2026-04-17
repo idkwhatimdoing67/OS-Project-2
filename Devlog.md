@@ -52,3 +52,29 @@ We define the availability of tellers and customers then finally provide arrays 
 
 Finally we provide a 'mailbox' for customers to drop off their instructions to tellers and the tellers can each read one.
 
+
+4:02 PM
+Alright now the harder part begins.  Looking through my design notes I have a bit of a map of the functions for how a customer's day goes and a teller's day goes.  While I defined the teller first I think, I'd rather start with customer due to some of the manager logic with the teller.  It feels simpler but maybe wrong on that.
+
+I think I want to ignore the thread initialization right now, spawning customers right now would be headless chickens.  If I can write a class for the customers I wonder if I can encapsulate the logic they'll need.
+
+Ok I've got an outline for the class UML for customer.  Honestly might submit some of these diagrams I make in with the project but whoever's reading this don't hold me to that.  I don't want to promise something and have those diagrams go out the window later.
+
+Anyway, general plan:
+Customer Class
+Takes input:
+    customer_id
+    transaction_type
+    personal_response semaphore
+Methods:
+    init(id)
+    run_journey
+    decide_transaction
+    enter_bank
+    wait_for_teller
+    perform_handshake
+    exit
+
+This should ideally walk through the customer's day with these different pieces feeding into the run_journey method.
+If this structure works (fingers crossed) then I can copy this design for the teller
+

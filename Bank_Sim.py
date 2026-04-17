@@ -18,3 +18,4 @@ customer_response = [threading.Semaphore(0) for _ in range(50)]
 
 # Shared list
 teller_desk = [None] * 3 # Allows customers to "drop off" instructions to tellers; tellers read.  1 for each teller
+
