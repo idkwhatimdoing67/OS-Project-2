@@ -109,4 +109,17 @@ Small addition, adding a method to teller class, access_safe
 
 Overall update, wrote in the logic for the loop class (well general conceptual flow) and wrote the method names to begin filling in the structure next.
 
+5:35 PM
+So far coded the logic for accessing the safe as well as signal ready.
+Withdrawal and deposit logic just effectively calls safe or sleeps for manager before calling safe class.
+
+Working through logically on the final class and actual loop I think I need to revisit the global variables.  Likely need to formally draw out a diagram for the global side as well as I need to write down what I have available to reference or what I need to create.  Thankfully the UML structure has been working for me so far for customer and teller so I hope this will be fruitful.
+
+Ok I went back to the drawing board and added a few more initialization attributes.  I've got a customer count and then the actual list structures for holding our customers and tellers.  Hopefully this'll streamline the rest of the conceptual thinking for the class building.
+
+Ok completion logic looks straightforward with all those pieces defined in my plan now.
+Working to put it all together for the final loop, very happy I worked on those small pieces first I'm hopeful I can get this to work properly first try.
+
+Got the logic in place for the loop class, happy I got the global vars are set up.  In retrospect probably should've paid more attention to that foundation before diving into classes.  If there are issues putting this together my first check will be if I screwed up global integration with the customer class.
+
 

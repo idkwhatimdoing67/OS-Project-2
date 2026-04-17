@@ -11,9 +11,13 @@ door_limit = threading.Semaphore(2) # Allow 2 customers in
 safe_limit = threading.Semaphore(2) # Allow 2 tellers in
 manager_limit = threading.Semaphore(1) # Allow 1 manager
 
-# Availability semaphores
+#List lock initialization
+list_lock = threading.lock()
+
+# Availability
 teller_available = threading.Semaphore(0) # Signals if teller is free
 customer_ready = threading.Semaphore(0) # Signals customer is ready at teller's desk
+customers_left = 50
 
 # Define arrays of signals for the 3 tellers and 50 customers
 teller_response = [threading.Semaphore(0) for _ in range(3)]
@@ -21,6 +25,10 @@ customer_response = [threading.Semaphore(0) for _ in range(50)]
 
 # Shared list
 teller_desk = [None] * 3 # Allows customers to "drop off" instructions to tellers; tellers read.  1 for each teller
+
+# Actual Customers/Tellers
+customer_objects = [] # List of customers
+ready_teller_ids = [] # List to hold available tellers
 
 
 
@@ -86,21 +94,75 @@ class Teller:
         self.current_cust_id = None
     
     def run_work_loop(self):
-        #Signal everyone that teller is ready
+        # Main loop will need to work until all 50 customers are served
+        global customers_left # Call the global var for counting.
+        while True:
+            # Check if customers done
+            with list_lock:
+                if customers_left <= 0:
+                    break
+            
+            self._signal_ready() # Signals
+            
         #Wait for customer to approach/provide ID
-        #Ask for transaction, wait for mailbox drop on shared list       
+            customer_ready.acquire()
+            self.current_cust_id = teller_desk[self.teller_id]
+            
+        #Ask for transaction, wait for mailbox drop on shared list 
+            self.personal_response.release() #Teller is ready for the transaction type 
+            customer_ready.acquire()
+            transaction = teller_desk[self.teller_id]
+            
         #Need to determine if a withdrawal or deposit
-            # Individual methods can handle this logic
+            if transaction == "Withdrawal":
+                self._process_withdrawal()
+            else:
+                self._process_deposit()
+            
+            self._complete_transaction()
     
     def _signal_ready(self):
+        # Just let everyone know that teller is ready
+        with list_lock:
+            ready_teller_id.append(self.teller_id)
+        teller_available.release()
     
     def _process_withdrawal(self):
-    
+        # For withdrawals we need extra logic before safe call
+        # Interaction with manager
+        print(f"Teller {self.teller_id}: is going to the manager")
+        manager_limit.acquire() #Check if available
+        print(f"Teller {self.teller_id}: is getting permission from the manager")
+        
+        # Manager interaction lasts 5-30ms
+        time.sleep(random.randint(5,30)/ 1000.0)
+        safe_limit.release()
+        print(f"Teller {self.teller_id}: is leaving the safe")
+        
     def _process_deposit(self):
-    
+        # For deposits we don't need manager approval, go to safe
+        self._access_safe()
     def _access_safe(self):
-    
+        # Safe access logic
+        print(f"Teller {self.teller_id}: is going to the safe")
+        safe_limit.acquire() # Check what our limit is
+        print(f"Teller {self.teller_id}: is in the safe")
+        
+        # Safe transaction should last 10-50ms according to assignment
+        time.sleep(random.randint(10, 50)/1000.0)
+        safe_limit.release()
+        print(f"Teller {self.teller_id}: is leaving the safe")
+        
     def _complete_transaction(self):
-    
+        global customers_left # Grabs the global var
+        print(f"Teller {self.teller_id}: finishes transaction for Customer {self.current_cust_id}")
+        customer_objects[self.current_cust_id].personal_response.release() # Wake up customer so they can exit.
+        
+        # Decrements customer amount from global counter.  If empty we close bank.
+        with list_lock:
+            customers_left -= 1
+            if customers_left == 0:
+                print("Teller: All customers served. Bank closing.")
+        
         
         
