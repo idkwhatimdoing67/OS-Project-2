@@ -58,17 +58,22 @@ class Customer:
         
     # Method will randomize and return customer transaction choice
     def _decide_transaction(self):
-        return random.choice(["Deposit", "Withdrawal"])
+        self.transaction_type = random.choice(["Deposit", "Withdrawal"])
+        print(f"Customer {self.cust_id} []: wants to perform a {self.transaction_type} transaction") # Added output print
+        return self.transaction_type
     
     # Handles entrance portion of plan
     def _enter_bank(self):
+        print(f"Customer {self.cust_id} []: going to bank.")
         time.sleep(random.randint(0,100)/1000.0) # Handle sleep
         door_limit.acquire() # Can customer fit in limit?
-        print(f"Customer {self.cust_id}: enters bank")
+        print(f"Customer {self.cust_id} []: entering bank.")
+        print(f"Customer {self.cust_id} []: getting in line.")
     
     
     def _wait_for_teller(self):
         # Customer waits to match with teller
+        print(f"Customer {self.cust_id} []: selecting a teller.")
         teller_available.acquire() #Is there an available teller?
         with list_lock:
             t_id = ready_teller_ids.pop(0)
@@ -78,11 +83,13 @@ class Customer:
     def _perform_handshake(self):
         # ID and Transaction exchange
         # Give ID
+        print(f"Customer {self.cust_id} [Teller {self.assigned_teller_id}] introduces itself")
         teller_desk[self.assigned_teller_id] = self.cust_id
         customer_ready[self.assigned_teller_id].release() # Adjusted for new customer_ready list
         
         # Give transaction type
         teller_response[self.assigned_teller_id].acquire()
+        print(f"Customer {self.cust_id} [Teller {self.assigned_teller_id}]: asks for {self.transaction_type} transaction")
         teller_desk[self.assigned_teller_id] = self.transaction_type
         customer_ready[self.assigned_teller_id].release()
         
@@ -109,18 +116,34 @@ class Teller:
             # Check if customers done
             with list_lock:
                 if customers_left <= 0:
-                    break
-            
+                    print(f"Teller {self.teller_id} []: leaving for the day")
+                    return # Exit thread instead of a break
+                
+            print(f"Teller {self.teller_id} []: ready to serve")
+            print(f"Teller {self.teller_id} []: waiting for a customer")
             self._signal_ready() # Signals
+            
             
         #Wait for customer to approach/provide ID
             customer_ready[self.teller_id].acquire()
+            
+            # New Check after customers wake up, ideally fix weird hanging issue
+            with list_lock:
+                if customers_left <= 0:
+                    print(f"Teller {self.teller_id} []: leaving for the day")
+                    return
+                
+            # Proceed with cutomer approach/provide ID
             self.current_cust_id = teller_desk[self.teller_id]
+            print(f"Teller {self.teller_id} [Customer {self.current_cust_id}]: serving a customer")
             
         #Ask for transaction, wait for mailbox drop on shared list 
+            print(f"Teller {self.teller_id} [Customer {self.current_cust_id}]: asks for transaction")
             self.personal_response.release() #Teller is ready for the transaction type 
             customer_ready[self.teller_id].acquire()
             transaction = teller_desk[self.teller_id]
+            
+            print(f"Teller {self.teller_id} [Customer {self.current_cust_id}]: handling {transaction} transaction")
             
         #Need to determine if a withdrawal or deposit
             if transaction == "Withdrawal":
@@ -203,6 +226,9 @@ if __name__ == "__main__":
     # This should make sure every customer completes their "day" before moving on
     for ct in customer_threads:
         ct.join()
+    
+    for i in range(3):
+        customer_ready[i].release()
         
     # This should ensure every teller completes their customer list for the "day"
     for tt in tellers:

@@ -152,6 +152,18 @@ Gotta verify but no outright errors.
 Looks like compared to the sample output this is good logically but I need to clean up some of the actual outputs and be more descriptive on the step-by-step process.
     Hopefully as easy to do as I typed it here.
 
+6:56 PM
+Went in and adjusted outputs to have the print statements mirror the sample provided by the assignment
+
+So the outputs look good but I'm seeing an issue where it seems the program hangs even when outputting correctly, this and the All customers served msg doesn't come.
+
+Actually come to look at it the main driver closing msg doesn't print.  Seems to be a problem.
+
+7:15 PM
+Problem is fixed, looks like I needed to 
+    A address when I switched customer_ready to a list I didn't update it in the main driver, seems updating to close out the whole list helped
+    B needed to adjust the teller loop logic to check for customer list <= 0 before and after we .acquire the customer.
+        I don't know if switching break to return helped in this case but I made that switch too in case it does.
 
 
 
